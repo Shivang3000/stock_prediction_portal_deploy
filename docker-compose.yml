@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    env_file:
+      - ./backend-drf/.env.production
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend-drf
+    env_file:
+      - ./backend-drf/.env.docker
+    environment:
+      MODEL_PATH: /models/stock_prediction_model.keras
+    depends_on:
+      - db
+    volumes:
+     - ./backend-drf/static:/app/static
+     - ./backend-drf/media:/app/media
+     - ./models:/models
+    command: >
+      sh -c "python manage.py collectstatic --noinput &&
+             python manage.py migrate &&
+             gunicorn stock_prediction_main.wsgi:application --bind 0.0.0.0:8000 --workers 1"
+
+  frontend:
+    build:
+      context: ./frontend-react
+      network: "host"
+      args:
+        VITE_BACKEND_BASE_API: "/api/v1"
+    depends_on:
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./backend-drf/static:/static
+      - ./backend-drf/media:/media
+      - ./certbot/www:/var/www/certbot
+      - /etc/letsencrypt/:/etc/letsencrypt:ro
+    depends_on:
+      - frontend
+      - backend
+
+# This creates a named Docker volume to permanently store PostgreSQL data.
+# Without this:
+  # Database data is stored inside the container
+  # If container is deleted → data is lost
+# With this:
+  # Data is stored in a Docker-managed volume
+  # Data persists even if container stops or restarts
+volumes:
+  postgres_data:

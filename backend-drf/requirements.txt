@@ -1,0 +1,28 @@
+# Core Django Framework
+Django==5.2
+djangorestframework==3.16.1
+djangorestframework_simplejwt==5.5.1
+django-cors-headers==4.9.0
+
+# Database
+psycopg2-binary==2.9.11
+
+# Authentication
+PyJWT==2.10.1
+
+#Machine Learning & Data Science
+tensorflow==2.10.0
+keras==2.10.0
+
+matplotlib==3.7.5
+numpy==1.23.5
+pandas==1.5.3
+scikit-learn==1.2.2
+yfinance==1.0
+
+# Utilities
+asgiref==3.11.0
+pillow==12.0.0
+python-decouple==3.8
+sqlparse==0.5.4
+gunicorn==25.0.3
